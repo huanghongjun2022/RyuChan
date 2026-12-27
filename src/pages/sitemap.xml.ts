@@ -1,17 +1,15 @@
-import rss from "@astrojs/rss";
-import { SITE_DESCRIPTION, SITE_TITLE } from "@config";
-import { getCollection } from "astro:content";
+import type { APIRoute } from "astro";
 
-export async function GET(context: any) {
-  const posts = await getCollection("blog");
-  const sortedPosts = posts.sort((a: any, b: any) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
-  return rss({
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    site: context.site,
-    items: sortedPosts.map((blog: any) => ({
-      ...blog.data,
-      link: `/blog/${blog.slug}/`,
-    })),
+export const prerender = false;
+
+export const GET: APIRoute = ({ locals, site, url }) => {
+  const entries = (locals.blogPosts ?? []).map(({ slug, data }) => {
+    const path = slug.split("/").map(encodeURIComponent).join("/");
+    const location = new URL(`/blog/${path}/`, site ?? url).href.replaceAll("&", "&amp;");
+    const updated = (data.updated ?? data.pubDate).toISOString();
+    return `  <url><loc>${location}</loc><lastmod>${updated}</lastmod></url>`;
   });
-}
+  const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...entries, '</urlset>'].join("\n");
+
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
+};

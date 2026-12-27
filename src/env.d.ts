@@ -15,6 +15,13 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
+declare namespace App {
+  interface Locals {
+    blogPosts?: import("./lib/github-posts").BlogPost[];
+    runtime?: { env?: { GITHUB_READ_TOKEN?: string } };
+  }
+}
+
 declare module "dayjs" {
   interface Dayjs {
     format: (template?: string) => string;

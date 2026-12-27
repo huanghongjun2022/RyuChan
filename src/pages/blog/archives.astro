@@ -1,15 +1,17 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { t } from "@config";
-import { getAllPosts, sortPostsByDate } from "@/lib/blogUtils";
+import { sortPostsByDate } from "@/lib/blogUtils";
 import ArchiveList from "@components/ArchiveList";
 import { DATE_FORMAT } from "@config";
 
-// 获取所有博客文章
-const allPosts = await getAllPosts();
+export const prerender = false;
 
 // 按日期排序
-const sortedPosts = sortPostsByDate(allPosts);
+const sortedPosts = sortPostsByDate(Astro.locals.blogPosts ?? []).map(({ slug, data }) => ({
+  slug,
+  data: { title: data.title, pubDate: data.pubDate, description: data.description },
+}));
 
 // 准备标签
 const labels = {

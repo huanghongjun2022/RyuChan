@@ -1,9 +1,9 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { BlogPost } from "@/lib/github-posts";
 
 interface Props {
-  prevPost?: CollectionEntry<"blog">;
-  nextPost?: CollectionEntry<"blog">;
+  prevPost?: BlogPost;
+  nextPost?: BlogPost;
 }
 
 const { prevPost, nextPost } = Astro.props;

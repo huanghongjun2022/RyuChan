@@ -5,14 +5,12 @@ import { t } from "@config";
 import { Icon } from "astro-icon/components";
 import dayjs from "@/lib/dayjs";
 import { DATE_FORMAT } from "@config";
-import type { CollectionEntry } from "astro:content";
-import { getAllPosts, getCategoriesWithPosts, getCategoryColorClass } from "@/lib/blogUtils";
+import { getCategoriesWithPosts, getCategoryColorClass } from "@/lib/blogUtils";
 
-// 获取所有博客文章
-const allPosts = await getAllPosts();
+export const prerender = false;
 
 // 提取所有分类并按分类对文章进行分组
-const categoryMap = getCategoriesWithPosts(allPosts);
+const categoryMap = getCategoriesWithPosts(Astro.locals.blogPosts ?? []);
 
 // 转换为数组并按字母顺序排序
 const categoryEntries = Array.from(categoryMap.entries());
@@ -21,7 +19,7 @@ categoryEntries.sort((a, b) => a[0].localeCompare(b[0]));
 // 对每个分类中的文章按日期排序（最新的排在前面）
 categoryEntries.forEach(([_, posts]) => {
   posts.sort(
-    (a: CollectionEntry<"blog">, b: CollectionEntry<"blog">) =>
+    (a, b) =>
       new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
   );
 });

@@ -3,6 +3,16 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import BaseCard from "@components/BaseCard.astro";
 import { t } from "@config";
 import { Icon } from "astro-icon/components";
+import { sortPostsByDate } from "@/lib/blogUtils";
+
+export const prerender = false;
+
+const query = (Astro.url.searchParams.get("q") ?? "").trim();
+const terms = query.toLowerCase().split(/\s+/u).filter(Boolean);
+const results = terms.length === 0 ? [] : sortPostsByDate(Astro.locals.blogPosts ?? []).filter(({ data, body }) => {
+  const text = [data.title, data.description, ...(data.tags ?? []), ...(data.categories ?? []), body].join(" ").toLowerCase();
+  return terms.every((term) => text.includes(term));
+});
 ---
 
 <BaseLayout title={t("label.searchPage")} isIndexed={false}>
@@ -22,72 +32,22 @@ import { Icon } from "astro-icon/components";
   </BaseCard>
 
   <BaseCard>
-    <div id="search-container" class="w-full">
-      <div id="pagefind-search" transition:persist></div>
-    </div>
+    <form action="/blog/search" method="get" role="search" class="flex gap-2">
+      <input type="search" name="q" value={query} placeholder={t("label.searchPlaceholder")}
+        aria-label={t("label.search")} class="input input-bordered min-w-0 flex-1" />
+      <button type="submit" class="btn btn-primary">{t("label.search")}</button>
+    </form>
+    {terms.length > 0 && (
+      results.length > 0 ? (
+        <ul class="mt-4 divide-y divide-base-200">
+          {results.map(({ data, slug }) => (
+            <li class="py-3">
+              <a href={`/blog/${slug}`} class="font-semibold text-primary hover:underline">{data.title}</a>
+              {data.description && <p class="mt-1 text-sm opacity-75">{data.description}</p>}
+            </li>
+          ))}
+        </ul>
+      ) : <p class="mt-4 text-sm opacity-75">{t("label.searchNoResults")}</p>
+    )}
   </BaseCard>
 </BaseLayout>
-
-<script>
-  document.addEventListener("astro:page-load", initSearch);
-
-  function initSearch() {
-    const pageFindSearch = document.querySelector("#pagefind-search");
-    if (!pageFindSearch) return;
-
-    const params = new URLSearchParams(window.location.search);
-
-    // Polyfill for requestIdleCallback
-    const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
-
-    onIdle(async () => {
-      try {
-        // @ts-ignore - Pagefind UI types
-        const { PagefindUI } = await import("@pagefind/default-ui");
-
-        // Initialize pagefind UI
-        const search = new PagefindUI({
-          element: "#pagefind-search",
-          showImages: false,
-          processTerm: function (term: string): string {
-            params.set("q", term);
-            history.replaceState(history.state, "", "?" + params.toString());
-            return term;
-          },
-        });
-
-        // If search param exists (e.g., search?q=astro), trigger search
-        const query = params.get("q");
-        if (query) {
-          search.triggerSearch(query);
-        }
-
-        // Reset search param if search input is cleared
-        const searchInput = document.querySelector(".pagefind-ui__search-input");
-        const clearButton = document.querySelector(".pagefind-ui__search-clear");
-
-        searchInput?.addEventListener("input", resetSearchParam);
-        clearButton?.addEventListener("click", resetSearchParam);
-
-        function resetSearchParam(e: Event): void {
-          if ((e.target as HTMLInputElement).value === "") {
-            history.replaceState(history.state, "", window.location.pathname);
-          }
-        }
-      } catch (error) {
-        console.error("Error initializing search:", error);
-        const searchContainer = document.querySelector("#search-container");
-        if (searchContainer) {
-          searchContainer.innerHTML = `
-            <div class="alert alert-error shadow-lg">
-              <div>
-                
-                <span>Error loading search functionality. Please try again later.</span>
-              </div>
-            </div>
-          `;
-        }
-      }
-    });
-  }
-</script>

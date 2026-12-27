@@ -1,28 +1,11 @@
-export interface Post {
-  [x: string]: any;
-  data: {
-    [x: string]: any;
-    title: string;
-    image: string;
-    description: string;
-    pubDate: Date;
-    badge: string;
-    categories: string[];
-    tags: string[];
-  };
-  remarkPluginFrontmatter: {
-    totalCharCount: string;
-    readingTime: string;
-  };
-  slug: string;
-}
+import type { BlogPost } from "@/lib/github-posts";
 
 export interface Page {
   url: {
     prev?: string;
     next?: string;
   };
-  data: Post[];
+  data: BlogPost[];
   total: number;
   size: number;
   current: number;
@@ -62,13 +45,14 @@ export interface PaginationProps {
     hidden: (string | number)[];
   };
   baseUrl: string;
+  numberedBaseUrl?: string;
 }
 
 export interface PaginationNumberProps {
   number: string | number;
   current: number;
   baseUrl: string;
-  isActive?: boolean;
+  numberedBaseUrl: string;
   isOnly?: boolean;
 }
 
@@ -82,6 +66,7 @@ export interface PaginationDropdownProps {
   hiddenPages: (string | number)[];
   current: number;
   baseUrl: string;
+  numberedBaseUrl: string;
 }
 
 // ===== Temple Components =====

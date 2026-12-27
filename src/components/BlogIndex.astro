@@ -1,5 +1,5 @@
 ---
-import type { Post, Page } from "@/types/data";
+import type { Page } from "@/types/data";
 import PostCard from "@components/PostCard.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Pagination from "@components/widgets/Pagination.astro";
@@ -7,13 +7,11 @@ import CardGroup from "@components/templates/CardGroup.astro";
 import { Icon } from "astro-icon/components";
 import { t } from "@config";
 import { generatePageLinks } from "@/lib/blogUtils";
-import { getMainBlogPaginationPaths } from "@/lib/paginationUtils";
-
-export async function getStaticPaths({ paginate }: { paginate: any }) {
-  return getMainBlogPaginationPaths({ paginate });
+interface Props {
+  page: Page;
 }
 
-const { page }: { page: Page } = Astro.props;
+const { page } = Astro.props;
 const totalPages = Math.ceil(page.total / page.size);
 const pageLinks = generatePageLinks(totalPages);
 ---
@@ -85,7 +83,7 @@ const pageLinks = generatePageLinks(totalPages);
   <!-- Blog Post List -->
   <CardGroup cols="1">
     {
-      page.data.map((blog: Post) => (
+      page.data.map((blog) => (
         <PostCard
           title={blog.data.title}
           image={blog.data.image}
@@ -101,5 +99,5 @@ const pageLinks = generatePageLinks(totalPages);
       ))
     }
   </CardGroup>
-  <Pagination page={page} totalPages={totalPages} pageLinks={pageLinks} baseUrl={`/blog`} />
+  <Pagination page={page} totalPages={totalPages} pageLinks={pageLinks} baseUrl="/blog" numberedBaseUrl="/blog/page" />
 </BaseLayout>

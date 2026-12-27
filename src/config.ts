@@ -1,17 +1,11 @@
 // 评论系统配置
 import type { Config } from "@/types/site";
-import * as fs from "node:fs";
-import * as path from "node:path";
 import yaml from "js-yaml";
+import configSource from "../ryuchan.config.yaml?raw";
+import translationsSource from "./i18n/translations.yaml?raw";
 
-// 配置文件路径
-const configPath = path.resolve("ryuchan.config.yaml");
-// 翻译文件路径
-const translationsPath = path.resolve("src/i18n/translations.yaml");
-// 读取并解析 YAML 文件
-const config = yaml.load(fs.readFileSync(configPath, "utf8")) as Config;
-// 读取并解析翻译文件
-const translationsConfig = yaml.load(fs.readFileSync(translationsPath, "utf8")) as Record<string, any>;
+const config = yaml.load(configSource) as Config;
+const translationsConfig = yaml.load(translationsSource) as Record<string, any>;
 
 // 网站基本信息
 export const SITE_TAB = config.site.tab;

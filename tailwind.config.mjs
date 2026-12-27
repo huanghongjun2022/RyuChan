@@ -3,7 +3,7 @@ import { addDynamicIconSelectors } from "@iconify/tailwind";
 import typography from "@tailwindcss/typography";
 import daisyUI from "daisyui";
 import tailwindcssAnimate from "tailwindcss-animate";
-import { SITE_THEME } from "./src/config";
+import { siteConfig } from "./scripts/load-site-config.mjs";
 
 export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,ts,tsx}"],
@@ -39,7 +39,7 @@ export default {
   plugins: [daisyUI, typography, addDynamicIconSelectors(), tailwindcssAnimate],
   daisyui: {
     themes: true,
-    darkTheme: SITE_THEME.dark, // name of one of the included themes for dark mode
+    darkTheme: siteConfig.site.theme.dark, // name of one of the included themes for dark mode
     logs: false, // Shows info about daisyUI version and used config in the console when building your CSS
   },
 };

@@ -1,0 +1,81 @@
+---
+import { Icon } from "astro-icon/components";
+import Collapse from "./mdx/Collapse.astro";
+import Diff from "./mdx/Diff.astro";
+import ErrorAlert from "./mdx/Error.astro";
+import FeatureCard from "./mdx/FeatureCard.astro";
+import FriendCard from "./mdx/FriendCard.astro";
+import GitHubStats from "./mdx/GitHubStats.astro";
+import Info from "./mdx/Info.astro";
+import Kbd from "./mdx/Kbd.astro";
+import LinkCard from "./mdx/LinkCard.astro";
+import NavigationCard from "./mdx/NavigationCard.astro";
+import ProjectCard from "./mdx/ProjectCard.astro";
+import RepositoryCard from "./mdx/RepositoryCard.astro";
+import Showcase from "./mdx/Showcase.astro";
+import Success from "./mdx/Success.astro";
+import TimeLine from "./mdx/TimeLine.astro";
+import TocCollapse from "./mdx/TocCollapse.astro";
+import Warning from "./mdx/Warning.astro";
+import type { RuntimeComponentName, RuntimeMarkdownBlock } from "@/lib/runtime-post-markdown";
+
+interface Props {
+  blocks: RuntimeMarkdownBlock[];
+}
+
+const { blocks } = Astro.props;
+const components: Record<RuntimeComponentName, any> = {
+  Collapse, Diff, Error: ErrorAlert, FeatureCard, FriendCard, GitHubStats, Info, Kbd,
+  LinkCard, NavigationCard, ProjectCard, RepositoryCard, Showcase, Success, TimeLine,
+  TocCollapse, Warning,
+};
+---
+{
+  blocks.map((block) => {
+    if (block.kind === "html") return <Fragment set:html={block.html} />;
+    if (block.kind === "code") {
+      return (
+        <div class="not-prose ryuchan-code runtime-code">
+          <div class="ryuchan-code-toolbar">
+            <span class="ryuchan-code-toolbar-language">{block.language}</span>
+            <button type="button" class="btn-copy" aria-label="复制代码">
+              <span class="ryuchan-code-toolbar-copy-icon"><Icon name="lucide:copy" /></span>
+              <span class="ryuchan-code-toolbar-copy-success hidden"><Icon name="lucide:check" /></span>
+            </button>
+          </div>
+          <div class="ryuchan-code-content">
+            <pre><code set:html={block.html} /></pre>
+          </div>
+        </div>
+      );
+    }
+    const Component = components[block.name];
+    return (
+      <Component {...block.props}>
+        <Astro.self blocks={block.children} />
+      </Component>
+    );
+  })
+}
+
+<style is:global>
+  .runtime-code {
+    --syntax-comment: #6e7781;
+    --syntax-keyword: #cf222e;
+    --syntax-string: #0a3069;
+    --syntax-number: #0550ae;
+    --syntax-function: #8250df;
+  }
+  [data-theme-type="dark"] .runtime-code {
+    --syntax-comment: #8b949e;
+    --syntax-keyword: #ff7b72;
+    --syntax-string: #a5d6ff;
+    --syntax-number: #79c0ff;
+    --syntax-function: #d2a8ff;
+  }
+  .runtime-code .token.comment { color: var(--syntax-comment); }
+  .runtime-code :is(.token.keyword, .token.operator, .token.tag) { color: var(--syntax-keyword); }
+  .runtime-code :is(.token.string, .token.char, .token.attr-value) { color: var(--syntax-string); }
+  .runtime-code :is(.token.number, .token.boolean, .token.constant) { color: var(--syntax-number); }
+  .runtime-code :is(.token.function, .token.class-name, .token.attr-name) { color: var(--syntax-function); }
+</style>

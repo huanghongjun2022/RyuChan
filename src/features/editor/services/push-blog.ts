@@ -158,7 +158,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
         toast.success(`🎉 ${mode === 'edit' ? '更新' : '发布'}成功！更改已推送到仓库`, {
             id: toastId,
             duration: 5000,
-            description: '平台将自动构建部署您的站点，请稍候。'
+            description: '博客会在 GitHub 分支缓存更新后显示这篇文章。'
         })
     } catch (error: any) {
         console.error(error)

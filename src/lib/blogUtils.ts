@@ -1,6 +1,12 @@
 import type { CollectionEntry } from "astro:content";
 import { getCollection } from "astro:content";
 
+type BlogPostMetadata = Pick<CollectionEntry<"blog">, "slug" | "data">;
+
+export function encodeBlogFilter(label: string): string {
+  return encodeURI(label).replace(/[/?#]/g, encodeURIComponent);
+}
+
 /**
  * 获取所有博客文章并根据环境过滤草稿
  * @returns 博客文章集合
@@ -20,9 +26,9 @@ export async function getAllPosts(): Promise<CollectionEntry<"blog">[]> {
  * @param posts 需要排序的文章
  * @returns 排序后的文章
  */
-export function sortPostsByDate(posts: CollectionEntry<"blog">[]): CollectionEntry<"blog">[] {
+export function sortPostsByDate<T extends BlogPostMetadata>(posts: readonly T[]): T[] {
   return [...posts].sort(
-    (a: CollectionEntry<"blog">, b: CollectionEntry<"blog">) =>
+    (a, b) =>
       new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
   );
 }
@@ -32,9 +38,9 @@ export function sortPostsByDate(posts: CollectionEntry<"blog">[]): CollectionEnt
  * @param posts 需要排序的文章
  * @returns 排序后的文章 (置顶文章优先，然后是按日期排序)
  */
-export function sortPostsByPinAndDate(posts: CollectionEntry<"blog">[]): CollectionEntry<"blog">[] {
-  const topPosts = posts.filter((blog: CollectionEntry<"blog">) => blog.data.badge === "Pin");
-  const otherPosts = posts.filter((blog: CollectionEntry<"blog">) => blog.data.badge !== "Pin");
+export function sortPostsByPinAndDate<T extends BlogPostMetadata>(posts: readonly T[]): T[] {
+  const topPosts = posts.filter((blog) => blog.data.badge === "Pin");
+  const otherPosts = posts.filter((blog) => blog.data.badge !== "Pin");
 
   const sortedTopPosts = sortPostsByDate(topPosts);
   const sortedOtherPosts = sortPostsByDate(otherPosts);
@@ -47,10 +53,10 @@ export function sortPostsByPinAndDate(posts: CollectionEntry<"blog">[]): Collect
  * @param posts 文章集合
  * @returns 标签映射 (标签名 -> 计数)
  */
-export function getTagsWithCount(posts: CollectionEntry<"blog">[]): Map<string, number> {
+export function getTagsWithCount(posts: readonly BlogPostMetadata[]): Map<string, number> {
   const tagMap = new Map<string, number>();
 
-  posts.forEach((post: CollectionEntry<"blog">) => {
+  posts.forEach((post) => {
     if (post.data.tags) {
       post.data.tags.forEach((tag: string) => {
         tagMap.set(tag, (tagMap.get(tag) || 0) + 1);
@@ -66,10 +72,10 @@ export function getTagsWithCount(posts: CollectionEntry<"blog">[]): Map<string, 
  * @param posts 文章集合
  * @returns 分类映射 (分类名 -> 文章数组)
  */
-export function getCategoriesWithPosts(posts: CollectionEntry<"blog">[]): Map<string, CollectionEntry<"blog">[]> {
-  const categoryMap = new Map<string, CollectionEntry<"blog">[]>();
+export function getCategoriesWithPosts(posts: readonly BlogPostMetadata[]): Map<string, BlogPostMetadata[]> {
+  const categoryMap = new Map<string, BlogPostMetadata[]>();
 
-  posts.forEach((post: CollectionEntry<"blog">) => {
+  posts.forEach((post) => {
     if (post.data.categories) {
       post.data.categories.forEach((category: string) => {
         if (!categoryMap.has(category)) {
@@ -140,29 +146,6 @@ export function generatePageLinks(totalPages: number): {
   }
 
   return pages;
-}
-
-/**
- * 获取文章并添加阅读时间和字数统计
- * @param posts 文章集合
- * @returns 带有统计信息的文章集合
- */
-export async function getPostsWithStats(posts: CollectionEntry<"blog">[]): Promise<any[]> {
-  return Promise.all(
-    posts.map(async (blog: CollectionEntry<"blog">) => {
-      const { remarkPluginFrontmatter } = await blog.render();
-      return {
-        ...blog,
-        data: {
-          ...blog.data,
-        },
-        remarkPluginFrontmatter: {
-          readingTime: remarkPluginFrontmatter.readingTime,
-          totalCharCount: remarkPluginFrontmatter.totalCharCount,
-        },
-      };
-    }),
-  );
 }
 
 /**

@@ -1,3 +1,4 @@
+import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import tailwind from "@astrojs/tailwind";
@@ -7,17 +8,21 @@ import { defineConfig } from "astro/config";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
-import { CODE_THEME, USER_SITE, GITHUB_CONFIG } from "./src/config.ts";
 
 import updateConfig from "./src/integration/updateConfig.ts";
+import { siteConfig as config } from "./scripts/load-site-config.mjs";
+import { readBlogSnapshot } from "./scripts/blog-snapshot.mjs";
 
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { rehypeDemoteH1 } from "./src/plugins/rehype-demote-h1.mjs";
 
 // https://astro.build/config
 export default defineConfig({
-  site: USER_SITE,
+  site: config.user.site,
   output: "static",
+  adapter: cloudflare({ imageService: "passthrough" }),
+  // The site does not use Astro sessions, so deployment needs no KV binding.
+  session: { driver: "memory" },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: "viewport",
@@ -26,7 +31,8 @@ export default defineConfig({
   vite: {
     envPrefix: ['PUBLIC_', 'NEXT_PUBLIC_'],
     define: {
-      'import.meta.env.YAML_GITHUB_CONFIG': JSON.stringify(GITHUB_CONFIG || null)
+      'import.meta.env.YAML_GITHUB_CONFIG': JSON.stringify(config.github || null),
+      __RYUCHAN_BLOG_SNAPSHOT__: JSON.stringify(readBlogSnapshot()),
     },
     css: {
       preprocessorOptions: {
@@ -56,7 +62,7 @@ export default defineConfig({
 
   markdown: {
     shikiConfig: {
-      theme: CODE_THEME,
+      theme: config.site.theme.code,
       transformers: [{
         preprocess(code, options) {
           this.meta = { lang: options.lang || "plaintext" };

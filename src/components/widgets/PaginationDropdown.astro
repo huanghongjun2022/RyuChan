@@ -1,7 +1,7 @@
 ---
 import type { PaginationDropdownProps } from "@/types/data";
 
-const { hiddenPages, current, baseUrl } = Astro.props as PaginationDropdownProps;
+const { hiddenPages, current, baseUrl, numberedBaseUrl } = Astro.props as PaginationDropdownProps;
 ---
 
 <div class="dropdown dropdown-top join-item">
@@ -11,8 +11,8 @@ const { hiddenPages, current, baseUrl } = Astro.props as PaginationDropdownProps
       hiddenPages.map((page) => (
         <li class="w-full">
           <a
-            href={page === 1 ? baseUrl : `${baseUrl}/${page}`}
-            class:list={["text-center py-1 px-3", page === current && "bg-primary text-primary-content"]}
+            href={Number(page) === 1 ? baseUrl : `${numberedBaseUrl}/${page}`}
+            class:list={["text-center py-1 px-3", Number(page) === current && "bg-primary text-primary-content"]}
           >
             {page}
           </a>

@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import WritePage from '@/features/editor/WritePage';
-import { getCollection } from 'astro:content';
+export const prerender = false;
 
-const posts = await getCollection('blog');
+const posts = Astro.locals.blogPosts ?? [];
 const categories = [...new Set(posts.flatMap(post => post.data.categories || []))].sort();
 ---
 

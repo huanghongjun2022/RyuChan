@@ -1,5 +1,4 @@
 ---
-import type { Post, Page } from "@/types/data";
 import PostCard from "@components/PostCard.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import BaseCard from "@components/BaseCard.astro";
@@ -7,26 +6,29 @@ import Pagination from "@components/widgets/Pagination.astro";
 import CardGroup from "@components/templates/CardGroup.astro";
 import { t } from "@config";
 import { Icon } from "astro-icon/components";
-import { generatePageLinks } from "@/lib/blogUtils";
-import { getTagPaginationPaths } from "@/lib/paginationUtils";
+import { encodeBlogFilter, generatePageLinks, sortPostsByDate } from "@/lib/blogUtils";
+import { decodeBlogFilter, getBlogPage } from "@/lib/paginationUtils";
 
-export async function getStaticPaths({ paginate }: { paginate: any }) {
-  return getTagPaginationPaths({ paginate });
-}
+export const prerender = false;
 
-const { page } = Astro.props as { page: Page };
-const params = Astro.params as { tag: string; page: string };
+const { tag: tagParam, page: segment } = Astro.params;
+if (!tagParam) return new Response(null, { status: 404 });
+const tag = decodeBlogFilter(tagParam);
+const taggedPosts = (Astro.locals.blogPosts ?? []).filter((post) => post.data.tags?.includes(tag));
+const baseUrl = `/blog/tag/${encodeBlogFilter(tag)}`;
+const page = getBlogPage(sortPostsByDate(taggedPosts), segment, baseUrl);
+if (!page || taggedPosts.length === 0) return new Response(null, { status: 404 });
 
 const totalPages = Math.ceil(page.total / page.size);
 const pageLinks = generatePageLinks(totalPages);
 ---
 
-<BaseLayout title={`${t("label.tagPage")} - ${params.tag}`} isIndexed={false}>
+<BaseLayout title={`${t("label.tagPage")} - ${tag}`} isIndexed={false}>
   <BaseCard title={t("label.tagPage")}>
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div class="flex items-center gap-2">
         <Icon name="lucide:tag" class="w-6 h-6 text-secondary" />
-        <h1 id="h1" class="text-2xl md:text-3xl font-bold">{params.tag}</h1>
+        <h1 id="h1" class="text-2xl md:text-3xl font-bold">{tag}</h1>
         <div class="badge badge-secondary">{page.total} {page.total === 1 ? t("label.post") : t("label.posts")}</div>
       </div>
       <a href="/blog/tags" class="btn btn-outline btn-sm gap-2">
@@ -39,7 +41,7 @@ const pageLinks = generatePageLinks(totalPages);
   </BaseCard>
   <CardGroup cols="1" gap="6">
     {
-      page.data.map((blog: Post) => (
+      page.data.map((blog) => (
         <PostCard
           title={blog.data.title}
           image={blog.data.image}
@@ -55,5 +57,5 @@ const pageLinks = generatePageLinks(totalPages);
       ))
     }
   </CardGroup>
-  <Pagination page={page} totalPages={totalPages} pageLinks={pageLinks} baseUrl={`/blog/tag/${params.tag}`} />
+  <Pagination page={page} totalPages={totalPages} pageLinks={pageLinks} baseUrl={baseUrl} />
 </BaseLayout>

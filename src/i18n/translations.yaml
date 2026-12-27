@@ -37,6 +37,7 @@ en:
     searchPageDescription: Search for articles across the blog
     search: Search
     searchPlaceholder: Type to search...
+    searchNoResults: No matching articles found
     tableOfContents: Table of Contents
     noContents: No headings available
     404title: Page Not Found
@@ -99,6 +100,7 @@ zh:
     searchPageDescription: 搜索博客中的所有文章
     search: 搜索
     searchPlaceholder: 输入关键词搜索...
+    searchNoResults: 未找到匹配的文章
     tableOfContents: 目录
     noContents: 无可用标题
     404title: 页面未找到
@@ -159,6 +161,7 @@ fr:
     searchPageDescription: Rechercher des articles sur le blog
     search: Rechercher
     searchPlaceholder: Tapez pour rechercher...
+    searchNoResults: Aucun article trouvé
     tableOfContents: Table des matières
     noContents: Aucun titre disponible
     404title: Page introuvable
@@ -219,6 +222,7 @@ ja:
     searchPageDescription: ブログ全体で記事を検索
     search: 検索
     searchPlaceholder: 検索する文字を入力...
+    searchNoResults: 一致する記事が見つかりませんでした
     tableOfContents: 目次
     noContents: 利用可能な見出しがありません
     404title: ページが見つかりません
@@ -279,6 +283,7 @@ ko:
     searchPageDescription: 블로그 전체에서 글 검색
     search: 검색
     searchPlaceholder: 검색어 입력...
+    searchNoResults: 일치하는 게시물이 없습니다
     tableOfContents: 목차
     noContents: 사용 가능한 제목 없음
     404title: 페이지를 찾을 수 없음
@@ -339,6 +344,7 @@ es:
     searchPageDescription: Buscar artículos en el blog
     search: Buscar
     searchPlaceholder: Escribe para buscar...
+    searchNoResults: No se encontraron artículos
     tableOfContents: Tabla de contenidos
     noContents: No hay encabezados disponibles
     404title: Página no encontrada
@@ -399,6 +405,7 @@ de:
     searchPageDescription: Nach Artikeln im Blog suchen
     search: Suchen
     searchPlaceholder: Zum Suchen tippen...
+    searchNoResults: Keine passenden Artikel gefunden
     tableOfContents: Inhaltsverzeichnis
     noContents: Keine Überschriften verfügbar
     404title: Seite nicht gefunden
@@ -459,6 +466,7 @@ ru:
     searchPageDescription: Искать статьи по всему блогу
     search: Поиск
     searchPlaceholder: Введите для поиска...
+    searchNoResults: Подходящих статей не найдено
     tableOfContents: Оглавление
     noContents: Нет доступных заголовков
     404title: Страница не найдена
@@ -519,6 +527,7 @@ pt:
     searchPageDescription: Pesquisar artigos no blog
     search: Pesquisar
     searchPlaceholder: Digite para pesquisar...
+    searchNoResults: Nenhum artigo encontrado
     tableOfContents: Sumário
     noContents: Nenhum título disponível
     404title: Página não encontrada
@@ -579,6 +588,7 @@ it:
     searchPageDescription: Cerca articoli nel blog
     search: Cerca
     searchPlaceholder: Digita per cercare...
+    searchNoResults: Nessun articolo trovato
     tableOfContents: Sommario
     noContents: Nessun titolo disponibile
     404title: Pagina non trovata

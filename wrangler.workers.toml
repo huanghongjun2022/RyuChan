@@ -1,0 +1,22 @@
+main = "./dist/_worker.js/index.js"
+name = "ryuchan"
+compatibility_date = "2026-04-29"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+
+[env.dev]
+name = "ryuchan-dev"
+
+[env.main]
+name = "ryuchan"

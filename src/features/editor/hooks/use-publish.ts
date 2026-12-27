@@ -59,7 +59,7 @@ export function usePublish() {
 			setLoading(true)
 			await deleteBlog(targetSlug)
 			toast.success('🗑️ 文章已成功删除', {
-				description: '更改已推送至 GitHub，请等待部署完成。'
+				description: '博客会在 GitHub 分支缓存更新后移除这篇文章。'
 			})
 		} catch (err: any) {
 			console.error(err)

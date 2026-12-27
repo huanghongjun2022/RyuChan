@@ -4,28 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-RyuChan — 基于 Astro 5.0+ 的静态博客模板，单仓部署（内容、配置、代码都在本仓库），可部署到 Cloudflare Pages / Worker 或 Vercel。支持在线发布文章和可视化配置管理，通过 GitHub App 认证直接提交变更到本仓库。
+RyuChan 基于 Astro 5.0+，部署在 Cloudflare Pages 或 Workers。在线发布和配置通过 GitHub App 提交到本仓库，文章页面按需读取 GitHub。
 
 ## 常用命令
 
 ```sh
 pnpm dev                  # 开发服务器 (astro dev)
-pnpm build                # 完整构建 (类型检查 → astro build → pagefind 索引 → 复制到 public)
-pnpm run search:index     # 首次运行或更新内容后生成搜索索引 (完整 build + 复制 pagefind)
-pnpm run preview          # 本地预览构建产物 (build + wrangler dev)
+pnpm build                # 构建 Astro 页面和 Cloudflare Worker
+pnpm run preview          # 构建并预览 Cloudflare Pages
 pnpm run check            # Astro 类型检查
-pnpm run deploy           # 构建并部署到 Cloudflare (wrangler deploy)
+pnpm run deploy           # 构建并部署到 Cloudflare Pages
 pnpm run cf-typegen       # 生成 Cloudflare Workers 类型
-pnpm run search:clean     # 清理搜索索引
 ```
 
 ## 技术栈
 
-- **框架**: Astro 5.9+ (SSG / `output: "static"`)
-- **部署**: Cloudflare Workers / Pages 或 Vercel（纯静态输出，平台连接 Git 仓库自动部署，无 Actions 工作流）
+- **框架**: Astro 5.9+（静态页面和按需渲染的文章路由）
+- **部署**: Cloudflare Pages / Workers
 - **样式**: Tailwind CSS 3 + daisyUI 4 + SCSS
 - **交互**: React 19 (客户端组件，标记 `'use client'`)，zustand 状态管理
-- **内容**: Markdown/MDX (remark + rehype 插件链)，Pagefind 全文搜索
+- **内容**: GitHub Markdown/MDX，文章正文与元数据搜索
 - **认证**: GitHub App (JWT + Installation Token)，AES-256 加密 PEM 密钥存储在 sessionStorage
 - **包管理**: pnpm
 - **Lint**: ESLint (`@antfu/eslint-config`)
@@ -84,7 +82,6 @@ pnpm run search:clean     # 清理搜索索引
 | `src/plugins/` | Astro/Remark 插件 |
 | `src/i18n/` | 多语言翻译 (translations.yaml) |
 | `public/` | 静态资源 |
-| `scripts/` | 构建辅助脚本 (copy-pagefind.mjs) |
 
 ### 路径别名 (tsconfig.json)
 
@@ -105,8 +102,8 @@ pnpm run search:clean     # 清理搜索索引
 
 ### 搜索
 
-使用 Pagefind。`pnpm build` 会生成 Pagefind 索引到 `dist/pagefind`；`pnpm run search:index` 额外把索引复制到 `public/pagefind` 供开发时搜索。
+`/blog/search?q=关键词` 搜索当前 GitHub 分支上的已发布文章。
 
 ### Cloudflare 部署
 
-Worker 部署使用 `wrangler.toml` + `worker/index.js`（静态资源托管，SPA fallback 到 index.html）。Pages / Vercel 直接托管 `dist/`。
+Pages 使用 `wrangler.toml` 和 `dist/`，独立 Worker 使用 `wrangler.workers.toml`。两种部署都运行 Astro 生成的 Worker。

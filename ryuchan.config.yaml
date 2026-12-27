@@ -102,7 +102,7 @@ user:
         ariaLabel: QQ
         svg: ri:qq-line
 github:
-  owner: kobaridev
+  owner: huanghongjun2022
   repo: RyuChan
   branch: main
   appId: ''

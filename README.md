@@ -1,5 +1,5 @@
 <pre align="center">  
-一个革新性的静态博客模板！🚀 基于 Astro 5.0+ & Tailwind CSS 开发  
+基于 Astro 5.0+ 和 Tailwind CSS 的博客
 <br>✨ 支持在线发布文章 · 可视化配置管理 · 无需本地开发环境  
 </pre>  
 
@@ -34,7 +34,7 @@
 - ✅ **白天** / **黑夜** 模式可用  
 - ✅ 极速的访问速度与优秀的 SEO  
 - ✅ 视图过渡动画（使用 ClientRouter）  
-- ✅ 支持文章全文搜索（Pagefind）  
+- ✅ 搜索 GitHub 上已发布的文章
 - ✅ 移动端优先的响应式设计（优化卡片布局、网格导航）  
 - ✅ 高度可配置的 Banner（支持随机图、打字机效果、高度自定义）  
 - ✅ 使用 [Tailwind CSS](https://tailwindcss.com/) 与 [daisyUI](https://daisyui.com/) 构建自适应页面  
@@ -79,7 +79,7 @@ RyuChan 提供了强大的在线文章发布功能，让你无需本地开发环
    - 添加标签和分类  
    - 使用快捷键提升编辑效率  
 4. **预览确认**: 点击"预览"查看最终效果  
-5. **发布文章**: 点击"发布"按钮，文章将自动提交到GitHub仓库  
+5. **发布文章**: 点击「发布」后，文章提交到 GitHub 仓库的 `src/content/blog/`。线上博客按需读取最新分支，分支缓存通常约一分钟更新。
 
 ### ✏️ 编辑模式  
 
@@ -178,25 +178,16 @@ pnpm i
 
 1. 调试、运行项目
 
-**首次运行或更新内容后**，请先执行 `search:index` 来生成搜索索引：
-
 ```
-# 生成搜索索引以供开发时使用
-pnpm run search:index  
-  
 pnpm run dev
 ```
 
 
 ## 🚀 部署
 
-单仓部署，内容、配置和代码都在本仓库，推送即自动构建。任选一种：
+Cloudflare Pages 的构建命令为 `pnpm build`，输出目录为 `dist`。`wrangler.toml` 配置 Pages，Astro 会生成处理文章请求的 Worker。使用独立 Cloudflare Worker 时，可运行 `pnpm deploy:worker`。
 
-在平台控制台连接本仓库即可，push 到 `main` 自动构建部署，构建命令 `pnpm build`，输出目录 `dist`：
-
-- **Cloudflare Workers**：Workers & Pages → 创建 Worker → 连接 Git 仓库（仓库自带 `wrangler.toml`，静态资源托管 `dist`）。
-- **Cloudflare Pages**：Workers & Pages → 创建 Pages 项目 → 连接 Git 仓库。
-- **Vercel**：Add New Project → 导入本仓库，框架预设选 Astro。
+文章保存在 `PUBLIC_GITHUB_OWNER`、`PUBLIC_GITHUB_REPO` 和 `PUBLIC_GITHUB_BRANCH` 所指定的公开 GitHub 仓库与分支。`/write` 仍使用现有 GitHub App 发布。首页、文章详情、标签、分类、归档、搜索和 RSS 在访问时读取 GitHub。公开仓库开箱可用。如果遇到 GitHub API 限流，可添加运行时密钥 `GITHUB_READ_TOKEN`，给它仓库内容读取权限。
 
 ## 📁 目录结构
 
@@ -218,7 +209,7 @@ src/features/           # editor/ 在线编辑
 
 ## ⚡ 构建说明
 
-完整构建约 40 秒：已移除压缩插件（平台自带 gzip/brotli）、页面开启 prefetch 预加载。部署只用平台 Git 集成（Vercel / Cloudflare Workers Builds），不要再加 Actions 部署工作流，避免重复构建。
+代码和站点配置更新由 Cloudflare 的 Git 集成构建部署。文章更新在 GitHub 分支缓存更新后生效。
 
 ## 🔄 从双仓分离版迁移
 

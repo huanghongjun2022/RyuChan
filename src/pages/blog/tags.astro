@@ -3,13 +3,12 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import BaseCard from "@components/BaseCard.astro";
 import { t } from "@config";
 import { Icon } from "astro-icon/components";
-import { getAllPosts, getTagsWithCount, getTagColorClass, getTagFontSize } from "@/lib/blogUtils";
+import { encodeBlogFilter, getTagsWithCount, getTagColorClass, getTagFontSize } from "@/lib/blogUtils";
 
-// 获取所有博客文章
-const allPosts = await getAllPosts();
+export const prerender = false;
 
 // 提取所有标签并统计其出现次数
-const tagMap = getTagsWithCount(allPosts);
+const tagMap = getTagsWithCount(Astro.locals.blogPosts ?? []);
 
 // 转换为数组并按计数排序（降序）
 const tagEntries = Array.from(tagMap.entries());
@@ -46,7 +45,7 @@ const totalTags = tagMap.size;
           <div class="tags-cloud">
             {tagEntries.map(([tag, count], index) => (
               <a
-                href={`/blog/tag/${tag}`}
+                href={`/blog/tag/${encodeBlogFilter(tag)}`}
                 class={`tags-item ${getTagColorClass(count, maxCount)}`}
                 style={`font-size: ${getTagFontSize(count, maxCount, minCount)}rem;`}
                 data-count={count}

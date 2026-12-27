@@ -1,56 +1,50 @@
-import type { CollectionEntry } from "astro:content";
 import { BLOG_PAGE_SIZE } from "@config";
-import { getAllPosts, getPostsWithStats, sortPostsByDate, sortPostsByPinAndDate } from "./blogUtils";
+import type { Page } from "@/types/data";
+import { sortPostsByPinAndDate } from "./blogUtils";
+import type { BlogPost } from "./github-posts";
 
-/**
- * 获取主博客页面的分页数据
- * @param paginate 分页函数
- * @returns 分页路径数据
- */
-export async function getMainBlogPaginationPaths({ paginate }: { paginate: any }) {
-  const allPosts = await getAllPosts();
-  const sortedPosts = sortPostsByPinAndDate(allPosts);
-  const postsWithStats = await getPostsWithStats(sortedPosts);
-
-  return paginate(postsWithStats, { pageSize: BLOG_PAGE_SIZE });
+export function decodeBlogFilter(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
 
-/**
- * 获取特定标签的分页数据
- * @param paginate 分页函数
- * @returns 分页路径数据
- */
-export async function getTagPaginationPaths({ paginate }: { paginate: any }) {
-  const allPosts = await getAllPosts();
-  const sortedPosts = sortPostsByDate(allPosts);
-  const allTags = [...new Set(sortedPosts.flatMap((blog: CollectionEntry<"blog">) => blog.data.tags || []))];
-  const postsWithStats = await getPostsWithStats(sortedPosts);
+export function getBlogPage(
+  posts: BlogPost[],
+  segment: string | undefined,
+  baseUrl: string,
+  numberedBaseUrl = baseUrl,
+): Page | null {
+  const current = segment === undefined ? 1 : Number(segment);
+  if (segment !== undefined && (!/^[1-9]\d*$/.test(segment) || !Number.isSafeInteger(current))) {
+    return null;
+  }
 
-  return allTags.flatMap((tag) => {
-    const filteredPosts = postsWithStats.filter((blog: any) => blog.data.tags?.includes(tag));
-    return paginate(filteredPosts, {
-      params: { tag },
-      pageSize: BLOG_PAGE_SIZE,
-    });
-  });
+  const lastPage = Math.max(1, Math.ceil(posts.length / BLOG_PAGE_SIZE));
+  if (current > lastPage) return null;
+
+  const pageUrl = (page: number) => page === 1 ? baseUrl : `${numberedBaseUrl.replace(/\/$/, "")}/${page}`;
+  const offset = (current - 1) * BLOG_PAGE_SIZE;
+
+  return {
+    current,
+    data: posts.slice(offset, offset + BLOG_PAGE_SIZE),
+    size: BLOG_PAGE_SIZE,
+    total: posts.length,
+    url: {
+      prev: current > 1 ? pageUrl(current - 1) : undefined,
+      next: current < lastPage ? pageUrl(current + 1) : undefined,
+    },
+  };
 }
 
-/**
- * 获取特定分类的分页数据
- * @param paginate 分页函数
- * @returns 分页路径数据
- */
-export async function getCategoryPaginationPaths({ paginate }: { paginate: any }) {
-  const allPosts = await getAllPosts();
-  const sortedPosts = sortPostsByDate(allPosts);
-  const allCategories = [...new Set(sortedPosts.flatMap((blog: CollectionEntry<"blog">) => blog.data.categories || []))];
-  const postsWithStats = await getPostsWithStats(sortedPosts);
-
-  return allCategories.flatMap((category) => {
-    const filteredPosts = postsWithStats.filter((blog: any) => blog.data.categories?.includes(category));
-    return paginate(filteredPosts, {
-      params: { category },
-      pageSize: BLOG_PAGE_SIZE,
-    });
-  });
+export function getMainBlogPage(
+  posts: BlogPost[],
+  segment: string | undefined,
+  baseUrl: string,
+  numberedBaseUrl = baseUrl,
+) {
+  return getBlogPage(sortPostsByPinAndDate(posts), segment, baseUrl, numberedBaseUrl);
 }
