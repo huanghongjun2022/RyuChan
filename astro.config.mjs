@@ -12,6 +12,7 @@ import remarkMath from "remark-math";
 import updateConfig from "./src/integration/updateConfig.ts";
 import { siteConfig as config } from "./scripts/load-site-config.mjs";
 import { readBlogSnapshot } from "./scripts/blog-snapshot.mjs";
+import { getSiteIconInclude } from "./scripts/site-icons.mjs";
 
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { rehypeDemoteH1 } from "./src/plugins/rehype-demote-h1.mjs";
@@ -53,7 +54,7 @@ export default defineConfig({
     updateConfig(),
     react(),
     mdx(),
-    icon(),
+    icon({ include: getSiteIconInclude() }),
     sitemap(),
     tailwind({
       configFile: "./tailwind.config.mjs",

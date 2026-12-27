@@ -1,0 +1,16 @@
+---
+import { Icon } from "astro-icon/components";
+import iconSets from "virtual:astro-icon";
+import type { ComponentProps } from "astro/types";
+
+type Props = Omit<ComponentProps<typeof Icon>, "name"> & {
+  name: string;
+};
+
+const { name = "", ...attributes } = Astro.props;
+const [prefix, icon] = name.includes(":") ? name.split(":") : ["local", name];
+const collection = Object.hasOwn(iconSets, prefix) ? iconSets[prefix] : undefined;
+const available = collection && (Object.hasOwn(collection.icons, icon) || Object.hasOwn(collection.aliases ?? {}, icon));
+---
+
+<Icon name={available ? name : "lucide:circle-help"} {...attributes} />

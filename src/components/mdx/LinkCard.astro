@@ -28,6 +28,7 @@ const hostname = (() => {
 
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
+import PostIcon from "./PostIcon.astro";
 ---
 
 <div
@@ -55,7 +56,7 @@ import { Icon } from "astro-icon/components";
             />
           ) : (
             <div class="flex items-center justify-center w-full h-full bg-gradient-to-br from-base-300 to-base-100">
-              <Icon name={icon} class="w-8 h-8 text-primary opacity-80" aria-hidden="true" />
+              <PostIcon name={icon} class="w-8 h-8 text-primary opacity-80" aria-hidden="true" />
             </div>
           )
         }

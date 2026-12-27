@@ -14,7 +14,7 @@ export interface NavigationCardProps {
 const { name, avatar, description, url, category, id, badge, badgeIcon, badgeColor } = Astro.props as NavigationCardProps;      
       
 import { Image } from "astro:assets";      
-import { Icon } from "astro-icon/components";      
+import PostIcon from "./PostIcon.astro";
 
 // 基于名称生成固定的随机索引，用于显示随机的可爱标签
 const getHash = (str: string) => {
@@ -100,7 +100,7 @@ if (badge) {
       <!-- 趣味标签展示 -->
       <div class="flex items-center gap-3 mb-3">
         <div class={`flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-xl border transition-colors ${tag.className}`} style={tag.style}>
-          <Icon name={tag.icon} class="w-3.5 h-3.5" />
+          <PostIcon name={tag.icon} class="w-3.5 h-3.5" />
           <span>{tag.text}</span>
         </div>
       </div>

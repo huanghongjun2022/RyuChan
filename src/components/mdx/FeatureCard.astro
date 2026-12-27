@@ -13,7 +13,7 @@ const {
   color = "oklch(0.6 0.2 250)", // Default blue color
 } = Astro.props as FeatureCardProps;
 
-import { Icon } from "astro-icon/components";
+import PostIcon from "./PostIcon.astro";
 ---
 
 <div
@@ -25,7 +25,7 @@ import { Icon } from "astro-icon/components";
         class="mb-4 p-3 rounded-lg"
         style={`background-color: color-mix(in oklch, ${color}, transparent 90%); color: ${color};`}
       >
-        <Icon name={icon} class="w-8 h-8" />
+        <PostIcon name={icon} class="w-8 h-8" />
       </div>
 
       <h3 class="text-xl font-bold mb-2">{title}</h3>

@@ -22,6 +22,11 @@ declare namespace App {
   }
 }
 
+declare module "virtual:astro-icon" {
+  const iconSets: Record<string, { icons: object; aliases?: object }>;
+  export default iconSets;
+}
+
 declare module "dayjs" {
   interface Dayjs {
     format: (template?: string) => string;
