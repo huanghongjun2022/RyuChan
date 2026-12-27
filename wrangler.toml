@@ -2,3 +2,5 @@ name = "ryuchan"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-04-29"
 compatibility_flags = ["nodejs_compat"]
+[vars]
+PUBLIC_GITHUB_APP_ID = "6404311"
