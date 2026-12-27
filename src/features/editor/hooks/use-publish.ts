@@ -38,6 +38,9 @@ export function usePublish() {
 				originalSlug,
 				originalFileFormat
 			})
+			if (mode === 'create' && typeof window !== 'undefined') {
+				window.localStorage.removeItem('ryuchan-write-draft-v1')
+			}
 		} catch (err: any) {
 			console.error(err)
 			// error is already toasted in pushBlog

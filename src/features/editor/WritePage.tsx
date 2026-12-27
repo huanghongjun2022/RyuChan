@@ -10,14 +10,17 @@ import { useEffect, useState } from 'react'
 import { Toaster } from 'sonner'
 import { useLoadBlog } from './hooks/use-load-blog'
 
+const LOCAL_DRAFT_KEY = 'ryuchan-write-draft-v1'
+
 type WritePageProps = {
     categories?: string[]
 }
 
 export default function WritePage({ categories = [] }: WritePageProps) {
-    const { form, cover, reset, loading } = useWriteStore()
+    const { form, cover, reset, setForm, mode, loading } = useWriteStore()
     const { isPreview, closePreview } = usePreviewStore()
     const [slug, setSlug] = useState<string | null>(null)
+    const [canAutosave, setCanAutosave] = useState(false)
 
     useEffect(() => {
         const params = new URLSearchParams(window.location.search)
@@ -26,10 +29,44 @@ export default function WritePage({ categories = [] }: WritePageProps) {
             setSlug(s)
         } else {
             reset()
+            try {
+                const savedDraft = window.localStorage.getItem(LOCAL_DRAFT_KEY)
+                if (savedDraft) {
+                    const draft = JSON.parse(savedDraft)
+                    if (draft?.form && typeof draft.form.md === 'string') {
+                        setForm({ ...useWriteStore.getState().form, ...draft.form })
+                    }
+                }
+            } catch {
+                try {
+                    window.localStorage.removeItem(LOCAL_DRAFT_KEY)
+                } catch {
+                    // Ignore unavailable local storage.
+                }
+            }
+            setCanAutosave(true)
         }
     }, [])
 
     useLoadBlog(slug || undefined)
+
+    useEffect(() => {
+        if (!canAutosave || mode !== 'create') return
+
+        const timeout = window.setTimeout(() => {
+            try {
+                if (!form.title.trim() && !form.slug.trim() && !form.md.trim()) {
+                    window.localStorage.removeItem(LOCAL_DRAFT_KEY)
+                    return
+                }
+                window.localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify({ form, savedAt: Date.now() }))
+            } catch {
+                // Keep editing if local storage is unavailable or full.
+            }
+        }, 500)
+
+        return () => window.clearTimeout(timeout)
+    }, [canAutosave, form, mode])
 
     const coverPreviewUrl = cover ? (cover.type === 'url' ? cover.url : cover.previewUrl) : null
 

@@ -3,16 +3,11 @@
   "type": "module",
   "version": "2.0.0",
   "packageManager": "pnpm@11.15.0",
-  "patchedDependencies": {
-    "@applemusic-like-lyrics/core@0.5.2": "patches/@applemusic-like-lyrics__core.patch"
-  },
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "check": "astro check",
-    "prebuild": "node scripts/fetch-music.mjs",
-    "build": "astro build && npx pagefind --site ./dist",
-    "prebuild:worker": "node scripts/fetch-music.mjs",
+    "build": "astro build && pagefind --site ./dist",
     "build:worker": "astro build",
     "search:clean": "rimraf public/pagefind",
     "search:index": "pnpm build && node scripts/copy-pagefind.mjs",
@@ -21,12 +16,9 @@
     "deploy": "pnpm build && wrangler pages deploy dist",
     "deploy:worker": "pnpm build:worker && wrangler deploy",
     "preview:worker": "pnpm build:worker && wrangler dev",
-    "cf-typegen": "wrangler types",
-    "fetch:music": "node scripts/fetch-music.mjs"
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "@applemusic-like-lyrics/core": "^0.5.2",
-    "@applemusic-like-lyrics/react": "^0.5.2",
     "@astrojs/check": "^0.9.12",
     "@astrojs/mdx": "^4.3.14",
     "@astrojs/react": "^4.4.2",
@@ -35,13 +27,6 @@
     "@astrojs/tailwind": "^6.0.2",
     "@fancyapps/ui": "^6.1.15",
     "@iconify/react": "^6.0.5",
-    "@pixi/app": "^7.4.3",
-    "@pixi/core": "^7.4.3",
-    "@pixi/display": "^7.4.3",
-    "@pixi/filter-blur": "^7.4.3",
-    "@pixi/filter-bulge-pinch": "^5.1.1",
-    "@pixi/filter-color-matrix": "^7.4.3",
-    "@pixi/sprite": "^7.4.3",
     "@tailwindcss/typography": "^0.5.20",
     "astro": "^5.18.2",
     "astro-icon": "^1.2.0",

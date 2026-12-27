@@ -136,6 +136,28 @@ const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG
     }
   }
 
+  function locateWithBrowser(): Promise<{ lat: number; lon: number; place: string } | null> {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve(null);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          resolve({
+            lat: latitude,
+            lon: longitude,
+            place: await reverseGeocode(latitude, longitude),
+          });
+        },
+        () => resolve(null),
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 15 * 60 * 1000 },
+      );
+    });
+  }
+
   async function initWeather() {
     const el = document.querySelector<HTMLElement>(".weather-body");
     if (!el || el.dataset.ready) return;
@@ -143,18 +165,23 @@ const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG
     const city = el.dataset.city || "上海";
     const lat = parseFloat(el.dataset.lat || "31.23");
     const lon = parseFloat(el.dataset.lon || "121.47");
-    const auto = await autoLocate();
-    if (auto) loadWeather(el, auto.lat, auto.lon, auto.place);
-    else loadWeather(el, lat, lon, city);
-    document.querySelector(".weather-loc-btn")?.addEventListener("click", () => {
-      navigator.geolocation?.getCurrentPosition(
-        async (pos) => {
-          const { latitude, longitude } = pos.coords;
-          const place = await reverseGeocode(latitude, longitude);
-          loadWeather(el, latitude, longitude, place);
-        },
-        () => loadWeather(el, lat, lon, city),
-      );
+    const deviceLocation = await locateWithBrowser();
+    if (deviceLocation) {
+      loadWeather(el, deviceLocation.lat, deviceLocation.lon, deviceLocation.place);
+    } else {
+      const ipLocation = await autoLocate();
+      if (ipLocation) loadWeather(el, ipLocation.lat, ipLocation.lon, ipLocation.place);
+      else loadWeather(el, lat, lon, city);
+    }
+
+    document.querySelector(".weather-loc-btn")?.addEventListener("click", async () => {
+      const location = await locateWithBrowser();
+      if (location) loadWeather(el, location.lat, location.lon, location.place);
+      else {
+        const ipLocation = await autoLocate();
+        if (ipLocation) loadWeather(el, ipLocation.lat, ipLocation.lon, ipLocation.place);
+        else loadWeather(el, lat, lon, city);
+      }
     });
   }
 

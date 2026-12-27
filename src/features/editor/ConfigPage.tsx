@@ -6,12 +6,9 @@ import { useConfigEditor } from './config/use-config-editor'
 export function ConfigPage() {
     const {
         addFooterSocial,
-        addPlaylistEntry,
         addSocial,
         configContent,
         currentTitleType,
-        customPlaylistText,
-        getCustomPlaylistSongs,
         handleFooterSocialChange,
         handleImageSelect,
         handleImportKey,
@@ -20,30 +17,21 @@ export function ConfigPage() {
         handleSocialChange,
         imageInputRef,
         isAuth,
-        isTempId,
         keyInputRef,
         loading,
         mode,
         moveFooterSocial,
-        movePlaylistEntry,
         moveSocial,
         onChoosePrivateKey,
         parsedConfig,
         removeFooterSocial,
-        removePlaylistEntry,
         removeSocial,
         saving,
-        selectedPlaylistId,
         setConfigContent,
-        setCustomPlaylistText,
         setIsDirty,
         setMode,
-        setMusicData,
-        setMusicDataDirty,
-        setSelectedPlaylistId,
         triggerImageUpload,
         updateConfigValue,
-        updatePlaylistEntry,
         uploadTarget,
         uploadingImage
     } = useConfigEditor()
@@ -520,213 +508,6 @@ export function ConfigPage() {
                                             </div>
                                         </div>
 
-                                    </div>
-                                </div>
-
-                                {/* 音乐配置 */}
-                                <div className="space-y-6">
-                                    <div className="flex items-center gap-2 pb-2 border-b border-base-200">
-                                        <div className="w-1 h-5 rounded-full" style={{ backgroundColor: 'oklch(var(--p))' }}></div>
-                                        <h3 className="font-bold text-lg" style={{ color: 'oklch(var(--p))' }}>音乐配置</h3>
-                                    </div>
-                                    <div className="card bg-base-100 shadow-sm border border-base-200 p-6 rounded-2xl space-y-8">
-
-                                        {/* Meting API 地址 */}
-                                        <div className="space-y-3">
-                                            <div className="flex items-center gap-2">
-                                                <div className="badge badge-accent badge-outline">API</div>
-                                                <span className="text-sm font-medium">音乐 API 地址</span>
-                                            </div>
-                                            <div className="form-control w-full">
-                                                <input
-                                                    type="url"
-                                                    className="input input-sm input-bordered w-full bg-base-100 focus:border-primary font-mono text-xs"
-                                                    placeholder="https://meting.sdcom.top/api"
-                                                    value={parsedConfig?.music?.api || ''}
-                                                    onChange={e => updateConfigValue('music.api', e.target.value.trim())}
-                                                />
-                                                <label className="label py-1">
-                                                    <span className="label-text-alt text-base-content/50">
-                                                        填写可拼接查询参数的 API 基址（不要带 ? 及后面的参数）。请求时会自动追加
-                                                        ?server=netease|tencent&amp;type=playlist&amp;id=歌单ID，
-                                                        例如 https://meting.sdcom.top/api 或 https://163.hyc.moe
-                                                    </span>
-                                                </label>
-                                            </div>
-                                        </div>
-
-                                        {/* 歌单列表管理 */}
-                                        <div className="space-y-3">
-                                            <div className="flex items-center gap-2">
-                                                <div className="badge badge-accent badge-outline">歌单</div>
-                                                <span className="text-sm font-medium">歌单列表</span>
-                                                <span className="text-xs text-base-content/50 ml-auto">{(parsedConfig?.music?.playlists || []).length} 个歌单</span>
-                                            </div>
-
-                                            <div className="space-y-2">
-                                                {(parsedConfig?.music?.playlists || []).map((item: any, index: number) => {
-                                                    const isSelected = selectedPlaylistId === item.id
-                                                    return (
-                                                        <div
-                                                            key={index}
-                                                            onClick={() => setSelectedPlaylistId(item.id || null)}
-                                                            className={`collapse collapse-arrow bg-base-200/50 rounded-xl border cursor-pointer transition-all ${isSelected ? 'border-primary/50 bg-primary/5' : 'border-base-300 hover:border-primary/30'}`}
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={isSelected}
-                                                                onChange={() => setSelectedPlaylistId(item.id || null)}
-                                                                className="peer"
-                                                            />
-                                                            <div className="collapse-title text-sm font-medium flex items-center gap-3 pr-10 min-h-0 py-3">
-                                                                <span className={`badge badge-sm font-mono ${isSelected ? 'badge-primary' : ''}`}>{String(index + 1).padStart(2, '0')}</span>
-                                                                <span className="flex-1 truncate">{item.name || '未命名歌单'}</span>
-                                                                {item.type !== 'custom' && (
-                                                                    <span className="badge badge-xs badge-outline font-mono text-xs shrink-0">
-                                                                        {(item.server || 'netease') === 'tencent' ? 'QQ音乐' : '网易云'}
-                                                                    </span>
-                                                                )}
-                                                                <span className={`badge badge-xs font-mono text-xs truncate max-w-[100px] ${item.type === 'custom' ? 'badge-info' : 'badge-ghost'}`}>
-                                                                    {item.type === 'custom' ? '自定义' : (isTempId(item.id) ? '未设置' : item.id)}
-                                                                </span>
-                                                            </div>
-                                                            <div className="collapse-content">
-                                                                <div className="space-y-3 pt-2 pb-1">
-                                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                                        <div className="form-control w-full">
-                                                                            <label className="label py-0.5"><span className="label-text text-xs text-base-content/60">歌单名称</span></label>
-                                                                            <input type="text" className="input input-sm input-bordered w-full bg-base-100 focus:border-primary"
-                                                                                placeholder="例如: 我的最爱"
-                                                                                value={item.name || ''}
-                                                                                onClick={e => e.stopPropagation()}
-                                                                                onChange={e => updatePlaylistEntry(index, 'name', e.target.value)} />
-                                                                        </div>
-                                                                        <div className="form-control w-full">
-                                                                            <label className="label py-0.5"><span className="label-text text-xs text-base-content/60">歌单类型</span></label>
-                                                                            <div onClick={e => e.stopPropagation()}>
-                                                                                <CustomSelect
-                                                                                    value={item.type || 'id'}
-                                                                                    onChange={val => updatePlaylistEntry(index, 'type', val)}
-                                                                                    options={[
-                                                                                        { value: 'id', label: '在线平台歌单 ID' },
-                                                                                        { value: 'custom', label: '自定义音乐 (JSON)' }
-                                                                                    ]}
-                                                                                    className="w-full"
-                                                                                />
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                    {/* 在线平台歌单：来源选择 */}
-                                                                    {(item.type || 'id') !== 'custom' && (
-                                                                        <div className="form-control w-full">
-                                                                            <label className="label py-0.5"><span className="label-text text-xs text-base-content/60">音乐来源</span></label>
-                                                                            <div onClick={e => e.stopPropagation()}>
-                                                                                <CustomSelect
-                                                                                    value={item.server || 'netease'}
-                                                                                    onChange={val => updatePlaylistEntry(index, 'server', val)}
-                                                                                    options={[
-                                                                                        { value: 'netease', label: '网易云音乐 (netease)' },
-                                                                                        { value: 'tencent', label: 'QQ 音乐 (tencent)' }
-                                                                                    ]}
-                                                                                    className="w-full"
-                                                                                />
-                                                                            </div>
-                                                                        </div>
-                                                                    )}
-
-                                                                    {/* 歌单 ID 编辑（两种类型都显示） */}
-                                                                    <div className="form-control w-full">
-                                                                        <label className="label py-0.5">
-                                                                            <span className="label-text text-xs text-base-content/60">
-                                                                                {item.type === 'custom'
-                                                                                    ? '自定义歌单 ID'
-                                                                                    : ((item.server || 'netease') === 'tencent' ? 'QQ 音乐歌单 ID' : '网易云歌单 ID')}
-                                                                            </span>
-                                                                        </label>
-                                                                        <input type="text" className="input input-sm input-bordered w-full bg-base-100 focus:border-primary font-mono text-xs"
-                                                                            placeholder={item.type === 'custom'
-                                                                                ? '例如: my_playlist_01'
-                                                                                : ((item.server || 'netease') === 'tencent' ? '例如: 8252069661' : '例如: 17957187425')}
-                                                                            defaultValue={isTempId(item.id) ? '' : (item.id || '')}
-                                                                            onClick={e => e.stopPropagation()}
-                                                                            onBlur={e => {
-                                                                                const newVal = e.target.value || `__new_${index}`
-                                                                                updatePlaylistEntry(index, 'id', newVal)
-                                                                                setSelectedPlaylistId(newVal)
-                                                                            }} />
-                                                                    </div>
-
-                                                                    {/* 自定义歌单的 JSON 编辑 */}
-                                                                    {item.type === 'custom' && (
-                                                                        <div className="form-control w-full">
-                                                                            <label className="label py-0.5"><span className="label-text text-xs text-base-content/60">自定义音乐 JSON</span></label>
-                                                                            <textarea
-                                                                                className="textarea textarea-bordered w-full h-64 bg-base-100 focus:border-primary font-mono text-xs"
-                                                                                placeholder='{
-  "songs": [
-    {
-      "title": "歌曲名称",
-      "artist": "歌手名",
-      "cover": "封面图片URL",
-      "url": "音频文件URL",
-      "lrc": "歌词URL(可选)",
-    }
-  ]
-}'
-                                                                                value={customPlaylistText[item.id] ?? getCustomPlaylistSongs(item.id)}
-                                                                                onClick={e => e.stopPropagation()}
-                                                                                onChange={e => {
-                                                                                    const rawText = e.target.value
-                                                                                    setCustomPlaylistText(prev => ({ ...prev, [item.id]: rawText }))
-                                                                                    setMusicDataDirty(true)
-                                                                                    setIsDirty(true)
-                                                                                    // 尝试解析 JSON，如果有效则同步更新 musicData
-                                                                                    try {
-                                                                                        let songs: any[] = []
-                                                                                        if (rawText.trim()) {
-                                                                                            const parsed = JSON.parse(rawText)
-                                                                                            songs = parsed.songs || []
-                                                                                        }
-                                                                                        setMusicData((prev: any) => {
-                                                                                            const newData = JSON.parse(JSON.stringify(prev || { songs: [], playlistCounts: {}, playlistSongs: {} }))
-                                                                                            if (!newData.playlistSongs) newData.playlistSongs = {}
-                                                                                            newData.playlistSongs[item.id] = songs
-                                                                                            if (!newData.playlistCounts) newData.playlistCounts = {}
-                                                                                            newData.playlistCounts[item.id] = songs.length
-                                                                                            const songMap = new Map()
-                                                                                            Object.values(newData.playlistSongs || {}).forEach(plSongs => {
-                                                                                                (plSongs as any[]).forEach(song => {
-                                                                                                    if (song.url) songMap.set(song.url, song)
-                                                                                                })
-                                                                                            })
-                                                                                            newData.songs = Array.from(songMap.values())
-                                                                                            return newData
-                                                                                        })
-                                                                                    } catch (_) {
-                                                                                        // JSON 还不完整，保留原始文本等用户继续编辑
-                                                                                    }
-                                                                                }}
-                                                                                spellCheck={false}
-                                                                            />
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                                <div className="flex items-center gap-2 mt-3 pt-2 border-t border-base-300">
-                                                                    <button onClick={(e) => { e.stopPropagation(); movePlaylistEntry(item.id, 'up'); }} disabled={index === 0} className="btn btn-xs btn-ghost">↑</button>
-                                                                    <button onClick={(e) => { e.stopPropagation(); movePlaylistEntry(item.id, 'down'); }} disabled={index === (parsedConfig?.music?.playlists?.length || 0) - 1} className="btn btn-xs btn-ghost">↓</button>
-                                                                    <div className="flex-1"></div>
-                                                                    <button onClick={() => removePlaylistEntry(index)} className="btn btn-xs btn-outline btn-error">删除</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )
-                                                })}
-                                            </div>
-                                            <button onClick={addPlaylistEntry} className="btn btn-outline btn-sm w-full border-dashed border-2 text-base-content/50 hover:text-accent hover:border-accent hover:bg-accent/5">
-                                                + 添加歌单
-                                            </button>
-                                        </div>
                                     </div>
                                 </div>
 

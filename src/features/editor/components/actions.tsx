@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { useWriteStore } from '../stores/write-store'
 import { usePreviewStore } from '../stores/preview-store'
 import { usePublish } from '../hooks/use-publish'
+import { stringifyFrontmatter } from '@/lib/frontmatter'
 
 export function WriteActions() {
 	const { loading, mode, form, originalSlug, updateForm } = useWriteStore()
@@ -53,6 +54,27 @@ export function WriteActions() {
 
 	const handleImportMd = () => {
 		mdInputRef.current?.click()
+	}
+
+	const handleDownloadMarkdown = () => {
+		const markdown = stringifyFrontmatter({
+			title: form.title,
+			description: form.summary,
+			pubDate: form.date,
+			draft: form.hidden,
+			tags: form.tags,
+			categories: form.categories,
+			badge: form.badge,
+		}, form.md)
+		const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' })
+		const url = URL.createObjectURL(blob)
+		const link = document.createElement('a')
+		const filename = (form.slug || form.title || 'draft').replace(/[\\/:*?"<>|]/g, '-')
+		link.href = url
+		link.download = `${filename}.${form.fileFormat || 'md'}`
+		link.click()
+		window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+		toast.success('Markdown 已保存到本地')
 	}
 
 	const handleMdFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -137,6 +159,16 @@ export function WriteActions() {
 					disabled={loading}
 					onClick={handleImportMd}>
 					导入 MD
+				</motion.button>
+				<motion.button
+					initial={{ opacity: 0, scale: 0.6 }}
+					animate={{ opacity: 1, scale: 1 }}
+					whileHover={{ scale: 1.05 }}
+					whileTap={{ scale: 0.95 }}
+					className='btn btn-sm btn-ghost rounded-xl'
+					disabled={loading}
+					onClick={handleDownloadMarkdown}>
+					保存到本地
 				</motion.button>
 				<motion.button
 					initial={{ opacity: 0, scale: 0.6 }}

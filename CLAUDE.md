@@ -49,7 +49,6 @@ pnpm run search:clean     # 清理搜索索引
 /album                 相册
 /photo-wall            照片墙
 /friend                友链
-/music                 音乐页 (Meting 播放器)
 ```
 
 ### 配置系统
@@ -76,10 +75,9 @@ pnpm run search:clean     # 清理搜索索引
 | `src/pages/` | Astro 页面路由 |
 | `src/components/` | 展示组件。`mdx/` = MDX 专用组件，`widgets/` = 通用 UI 组件，`templates/` = 卡片模板 |
 | `src/features/editor/` | 在线编辑器（React）：写作/配置/友链/导航/项目/关于编辑 + `album/` 相册管理，自带 hooks/services/stores |
-| `src/features/music/` | 全局播放器逻辑（global-audio.js，单例） |
 | `src/layouts/` | 页面布局 (BaseLayout.astro) |
 | `src/lib/` | 工具库：GitHub API 客户端、认证、frontmatter 解析、相册服务等 |
-| `src/data/` | 静态数据 (YAML/JSON/TS)，如导航、友链、项目、相册、音乐（含 `music-custom/` 自定义歌单） |
+| `src/data/` | 静态数据 (YAML/JSON/TS)，如导航、友链、项目、相册 |
 | `src/types/` | TypeScript 类型定义 |
 | `src/styles/` | 全局 SCSS 样式 |
 | `src/stores/` | zustand stores |

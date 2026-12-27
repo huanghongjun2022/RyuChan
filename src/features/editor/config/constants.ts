@@ -2,7 +2,6 @@
 export const SOCIAL_PRESETS = [
     { label: 'Baidutieba', value: 'ri:baidu-line' },
     { label: 'Bilibili', value: 'ri:bilibili-line' },
-    { label: 'CloudMusic', value: 'ri:netease-cloud-music-line' },
     { label: 'Discord', value: 'ri:discord-line' },
     { label: 'Douban', value: 'ri:douban-line' },
     { label: 'Douyin', value: 'ri:tiktok-line' },

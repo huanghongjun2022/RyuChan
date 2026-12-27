@@ -43,7 +43,6 @@
 - ✅ 网站导航（分类资源导航，支持搜索和筛选）  
 - ✅ 静态页面（About、Friends、Projects 页面）  
 - ✅ 文章增强功能（阅读统计、赞赏、分享）
-- ✅ 音乐播放器（Meting 歌单 + 自定义歌单，全局播放、全屏歌词，歌词签名失效自动兜底）
 - ✅ 天气组件（侧边栏自动识别访客城市，Open-Meteo 免 key）
 - ✅ MDX 组件（提示框/折叠/Diff 图片对比/链接卡等 17 个，编辑器一键插入、发布自动补 import）
 - ✅ 思源黑体中文排版、首页文章卡滚动入场动画、页面切换交叉淡化
@@ -206,19 +205,12 @@ ryuchan.config.yaml     # 站点配置（也可通过 /config 在线编辑）
 src/content/blog/       # 文章（Markdown / MDX）
 src/content/about/      # 关于页内容
 src/data/               # 友链 friends.yaml、项目 projects.yaml、导航 navigation.yaml、
-                        # 相册 albums.json、音乐 music.json 与自定义歌单 music-custom/
+                        # 相册 albums.json
 public/                 # 图片等静态资源（文章配图在 public/images/）
 src/pages/              # 页面路由
 src/components/         # 组件（mdx/ 为文章组件，sidebar/ 含天气组件）
-src/features/           # editor/ 在线编辑，music/ 音乐播放器
+src/features/           # editor/ 在线编辑
 ```
-
-## 🎵 音乐
-
-- 歌单在 `ryuchan.config.yaml` 的 `music.playlists` 配置，支持网易云 / QQ 音乐（Meting API，默认 `https://meting.sdcom.top/api`，可在 `music.api` 改）和自定义歌单。
-- 注意：公共 Meting 实例没有会员 Cookie，VIP 歌曲无法播放；需要的话可自部署 Meting-API 并填自己的 Cookie。
-- 自定义歌单放在 `src/data/music-custom/*.yaml`，格式见目录内示例；在 `/config` 里也能可视化编辑。
-- 歌曲数据是静态快照 `src/data/music.json`，构建时不再抓取；歌词走 Meting `type=yrc` 逐字歌词（网易云 YRC / QQ QRC），无逐字时自动回退整行 LRC，译文小字一行显示。
 
 ## 🌤️ 天气组件
 
@@ -226,7 +218,7 @@ src/features/           # editor/ 在线编辑，music/ 音乐播放器
 
 ## ⚡ 构建说明
 
-完整构建约 40 秒：已移除压缩插件（平台自带 gzip/brotli）、音乐时长走缓存、页面开启 prefetch 预加载。部署只用平台 Git 集成（Vercel / Cloudflare Workers Builds），不要再加 Actions 部署工作流，避免重复构建。
+完整构建约 40 秒：已移除压缩插件（平台自带 gzip/brotli）、页面开启 prefetch 预加载。部署只用平台 Git 集成（Vercel / Cloudflare Workers Builds），不要再加 Actions 部署工作流，避免重复构建。
 
 ## 🔄 从双仓分离版迁移
 
@@ -240,7 +232,6 @@ src/features/           # editor/ 在线编辑，music/ 音乐播放器
 | `assets/albums/*` | `public/image/albums/` |
 | `assets/media/*` | `public/image/` |
 | `assets/brand/*`（含 qrcode/） | `public/`（平铺） |
-| `src/content/music/custom/*` | `src/data/music-custom/` |
 | 各模块 `config.yaml` | 合并为根目录 `ryuchan.config.yaml`（参考本仓库示例） |
 | 友链/项目/导航/相册独立 YAML | 合并为 `src/data/friends.yaml` / `projects.yaml` / `navigation.yaml` / `albums.json` |
 
